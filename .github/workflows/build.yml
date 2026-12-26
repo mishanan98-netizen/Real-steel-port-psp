@@ -1,6 +1,23 @@
 
-name: Build PSP Project
 
+      - name: Build EBOOT.PBP
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/src" \
+            -w /src \
+            pspdev/pspdev:latest \
+            sh -lc '
+              PSP_CONFIG=$(find / -type f -name psp-config 2>/dev/null | head -n 1)
+              if [ -z "$PSP_CONFIG" ]; then
+                echo "PSP SDK tools not found"
+                exit 1
+              fi
+              export PSPDEV=$(dirname "$(dirname "$PSP_CONFIG")")
+              export PATH="$PSPDEV/bin:$PATH"
+              echo "PSPDEV=$PSPDEV"
+              psp-config --pspsdk-path
+              make
+            '
 on:
   push:
     branches: [main]
