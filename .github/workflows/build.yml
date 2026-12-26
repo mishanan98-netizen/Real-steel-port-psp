@@ -14,29 +14,25 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
+      - name: Check project files
+        run: |
+          pwd
+          ls -la
+          test -f Makefile
+          test -f main.c
+
       - name: Build EBOOT.PBP
         run: |
           docker run --rm \
-            -v "$PWD:/src" \
+            --entrypoint /bin/sh \
+            -v "$GITHUB_WORKSPACE:/src" \
             -w /src \
             pspdev/pspdev:latest \
-            sh -lc '
-              if [ -f Makefile ]; then
-                make
-              elif [ -f CMakeLists.txt ]; then
-                mkdir -p build
-                cd build
-                psp-cmake ..
-                make
-              else
-                echo "Build configuration not found"
-                exit 1
-              fi
-            '
+            -lc 'pwd && ls -la && make'
 
       - name: Upload EBOOT.PBP
         uses: actions/upload-artifact@v4
         with:
           name: PSP-EBOOT
-          path: '**/EBOOT.PBP'
+          path: EBOOT.PBP
           if-no-files-found: error
